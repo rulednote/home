@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RuledNote — Prepare smarter. Revise on time. Crack your exam.</title>
+<meta name="description" content="RuledNote is an adaptive exam-preparation platform for TNPSC and other competitive exams: a daily plan, spaced-repetition recall, exam-pattern practice written by Claude, weekly mocks and a learning path that re-orders itself from your results." />
+<meta name="theme-color" content="#0f9d58" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23129a5c'/%3E%3Cg transform='translate(4 4)' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h4M2 10h4M2 14h4M2 18h4'/%3E%3Crect width='16' height='20' x='4' y='2' rx='2'/%3E%3Cpath d='M9.5 8h5M9.5 12H16M9.5 16H14'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+  // Theme before first paint: saved choice, else the OS preference.
+  (function () {
+    var t = localStorage.getItem('rulednote.site.theme');
+    if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  })();
+</script>
+<style>
+/* ---------- Tokens: copied from web/src/assets/main.css ---------- */
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.982 0.005 240);
+  --foreground: oklch(0.21 0.02 255);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.54 0.15 155);
+  --primary-foreground: oklch(1 0 0);
+  --primary-strong: oklch(0.51 0.13 155);
+  --secondary: oklch(0.965 0.006 240);
+  --muted: oklch(0.965 0.006 240);
+  --muted-foreground: oklch(0.52 0.02 255);
+  --accent: oklch(0.962 0.025 155);
+  --accent-foreground: oklch(0.38 0.1 155);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.925 0.008 240);
+  --ring: oklch(0.54 0.15 155);
+  --success: oklch(0.68 0.15 155);
+  --info: oklch(0.65 0.15 250);
+  --info-strong: oklch(0.53 0.15 250);
+  --warning: oklch(0.769 0.188 70.08);
+  --warning-strong: oklch(0.555 0.163 48.998);
+  --violet: oklch(0.62 0.2 290);
+  --violet-strong: oklch(0.54 0.2 290);
+  --chart-1: #2a78d6; --chart-2: #eb6834; --chart-3: #1baf7a; --chart-4: #eda100; --chart-5: #e87ba4;
+  /* Site-only helpers */
+  --rule: oklch(0.62 0.09 240 / 0.13);
+  --margin-rule: oklch(0.63 0.2 20 / 0.28);
+  --shadow: 0 1px 2px oklch(0.2 0.02 255 / 0.05), 0 8px 24px -8px oklch(0.2 0.02 255 / 0.12);
+  --shadow-lg: 0 2px 4px oklch(0.2 0.02 255 / 0.04), 0 24px 60px -20px oklch(0.3 0.08 155 / 0.28);
+  --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.dark {
+  --background: oklch(0.175 0.016 255);
+  --foreground: oklch(0.96 0.005 255);
+  --card: oklch(0.215 0.018 255);
+  --primary: oklch(0.72 0.15 155);
+  --primary-foreground: oklch(0.2 0.03 155);
+  --primary-strong: oklch(0.75 0.13 155);
+  --secondary: oklch(0.27 0.018 255);
+  --muted: oklch(0.27 0.018 255);
+  --muted-foreground: oklch(0.7 0.02 255);
+  --accent: oklch(0.29 0.04 155);
+  --accent-foreground: oklch(0.9 0.05 155);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --ring: oklch(0.72 0.15 155);
+  --success: oklch(0.72 0.15 155);
+  --info: oklch(0.7 0.14 250);
+  --info-strong: oklch(0.75 0.12 250);
+  --warning-strong: oklch(0.828 0.189 84.429);
+  --violet: oklch(0.7 0.17 290);
+  --violet-strong: oklch(0.76 0.14 290);
+  --chart-1: #3987e5; --chart-2: #d95926; --chart-3: #199e70; --chart-4: #c98500; --chart-5: #d55181;
+  --rule: oklch(0.8 0.05 240 / 0.07);
+  --margin-rule: oklch(0.7 0.18 20 / 0.22);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px -8px oklch(0 0 0 / 0.5);
+  --shadow-lg: 0 24px 60px -20px oklch(0 0 0 / 0.7);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font-sans); font-size: 16px; line-height: 1.6;
+  background: var(--background); color: var(--foreground);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  transition: background-color .25s, color .25s;
+}
+img, svg { display: block; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.15; letter-spacing: -0.02em; font-weight: 800; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.icon.sm { width: 16px; height: 16px; }
+.icon.lg { width: 24px; height: 24px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -48px; z-index: 100; background: var(--primary); color: var(--primary-foreground); padding: 8px 14px; border-radius: 8px; font-weight: 700; }
+.skip:focus { top: 12px; }
+
+.wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+section { padding: 104px 0; position: relative; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--accent-foreground);
+}
+.eyebrow::before { content: ''; width: 18px; height: 2px; background: var(--primary); border-radius: 2px; }
+.section-head { max-width: 720px; margin-bottom: 52px; }
+.section-head h2 { font-size: clamp(30px, 4vw, 44px); margin: 14px 0 14px; }
+.section-head p { color: var(--muted-foreground); font-size: 18px; }
+.section-head.center { margin-inline: auto; text-align: center; }
+.alt { background: var(--card); border-block: 1px solid var(--border); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 10px;
+  font-weight: 700; font-size: 15px; border: 1px solid transparent; cursor: pointer; font-family: inherit; white-space: nowrap;
+  transition: transform .15s, background-color .15s, box-shadow .15s, border-color .15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 6px 18px -6px oklch(0.54 0.15 155 / .55); }
+.btn-primary:hover { background: var(--primary-strong); }
+.btn-ghost { background: var(--card); color: var(--foreground); border-color: var(--border); }
+.btn-ghost:hover { border-color: var(--primary); }
+.btn .icon { transition: transform .15s; }
+.btn:hover .icon { transform: translateX(2px); }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.4); box-shadow: var(--shadow); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px;
+  font-weight: 700; background: var(--accent); color: var(--accent-foreground); white-space: nowrap;
+}
+.chip.info { background: color-mix(in oklch, var(--info) 16%, transparent); color: var(--info-strong); }
+.chip.violet { background: color-mix(in oklch, var(--violet) 16%, transparent); color: var(--violet-strong); }
+.chip.warn { background: color-mix(in oklch, var(--warning) 22%, transparent); color: var(--warning-strong); }
+.chip.muted { background: var(--muted); color: var(--muted-foreground); }
+.icon-chip {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-foreground);
+}
+.icon-chip.info { background: color-mix(in oklch, var(--info) 15%, transparent); color: var(--info-strong); }
+.icon-chip.violet { background: color-mix(in oklch, var(--violet) 15%, transparent); color: var(--violet-strong); }
+.icon-chip.warn { background: color-mix(in oklch, var(--warning) 20%, transparent); color: var(--warning-strong); }
+
+/* ---------- Ruled paper motif ---------- */
+.ruled {
+  background-image:
+    linear-gradient(90deg, transparent 0 calc(8% - 1px), var(--margin-rule) calc(8% - 1px) 8%, transparent 8%),
+    repeating-linear-gradient(180deg, transparent 0 31px, var(--rule) 31px 32px);
+}
+
+/* ---------- Nav ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 50; height: 64px;
+  background: color-mix(in oklch, var(--background) 80%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent; transition: border-color .2s;
+}
+.nav.scrolled { border-bottom-color: var(--border); }
+.nav .wrap { height: 100%; display: flex; align-items: center; gap: 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+.logo-mark {
+  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+  background: var(--primary); color: var(--primary-foreground);
+}
+.nav-links { display: flex; gap: 4px; margin-left: 8px; }
+.nav-links a {
+  font-size: 14.5px; font-weight: 600; color: var(--muted-foreground); padding: 7px 12px; border-radius: 8px;
+  transition: color .15s, background-color .15s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--foreground); background: var(--muted); }
+.nav-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--border);
+  background: var(--card); color: var(--foreground); cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--primary); }
+.dark .i-sun-wrap { display: block; } .i-sun-wrap { display: none; }
+.dark .i-moon-wrap { display: none; }
+.nav .btn { height: 40px; padding: 0 16px; font-size: 14px; }
+.menu-btn { display: none; }
+.mobile-menu { display: none; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 72px 0 96px; overflow: hidden; }
+.hero::after {
+  content: ''; position: absolute; inset: auto -10% -40% 30%; height: 80%;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--primary) 16%, transparent), transparent);
+  pointer-events: none; z-index: 0;
+}
+.hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; position: relative; z-index: 1; }
+.hero h1 { font-size: clamp(40px, 5.6vw, 66px); letter-spacing: -0.035em; margin: 22px 0 22px; }
+.hero h1 .hl { color: var(--primary); position: relative; white-space: nowrap; }
+.hero h1 .hl::after {
+  content: ''; position: absolute; left: -2%; right: -2%; bottom: .04em; height: .16em; border-radius: 4px;
+  background: color-mix(in oklch, var(--primary) 26%, transparent); z-index: -1;
+}
+.hero .lead { font-size: 19px; color: var(--muted-foreground); max-width: 560px; }
+.hero-cta { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+.hero-proof { display: flex; gap: 10px 20px; margin-top: 38px; flex-wrap: wrap; color: var(--muted-foreground); font-size: 14px; font-weight: 600; }
+.hero-proof span { display: inline-flex; align-items: center; gap: 7px; }
+.hero-proof .icon { color: var(--primary); }
+
+/* App preview */
+.preview { position: relative; }
+.preview .window { padding: 0; overflow: hidden; box-shadow: var(--shadow-lg); transform: rotate(-1deg); }
+.win-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--muted); }
+.win-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); display: block; }
+.win-bar .url { margin-left: 10px; font-size: 12px; color: var(--muted-foreground); font-family: var(--font-mono); }
+.win-body { padding: 22px; display: grid; gap: 16px; }
+.today-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.today-head h3 { font-size: 20px; }
+.today-head small { color: var(--muted-foreground); font-size: 13px; font-weight: 600; }
+.streak { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--warning-strong); font-size: 14px; }
+.task {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: 12px; background: var(--card); transition: border-color .2s, background-color .2s;
+}
+.task .box {
+  width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--border); display: grid; place-items: center;
+  flex: none; cursor: pointer; background: none; padding: 0; color: var(--primary-foreground);
+}
+.task .box .icon { width: 14px; height: 14px; stroke-width: 3; opacity: 0; }
+.task.done .box { background: var(--primary); border-color: var(--primary); }
+.task.done .box .icon { opacity: 1; }
+.task.done .t-title { text-decoration: line-through; color: var(--muted-foreground); }
+.task .t-main { flex: 1; min-width: 0; }
+.task .t-title { font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+.task .t-meta { font-size: 12.5px; color: var(--muted-foreground); font-weight: 600; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mini { padding: 12px; border-radius: 12px; background: var(--muted); }
+.mini b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.mini span { font-size: 12px; color: var(--muted-foreground); font-weight: 600; }
+.float {
+  position: absolute; padding: 12px 14px; display: flex; gap: 10px; align-items: center; font-size: 13px; font-weight: 700;
+  animation: bob 6s ease-in-out infinite;
+}
+.float small { display: block; color: var(--muted-foreground); font-weight: 600; font-size: 12px; }
+.float.f1 { left: -34px; bottom: 54px; }
+.float.f2 { right: -18px; top: -22px; animation-delay: -3s; }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+
+/* ---------- Stats band ---------- */
+.band { padding: 0; }
+.band .wrap { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--border); border-radius: 18px; background: var(--card); overflow: hidden; }
+.stat { padding: 26px 24px; border-right: 1px solid var(--border); }
+.stat:last-child { border-right: 0; }
+.stat b { display: block; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted-foreground); font-size: 14px; font-weight: 600; }
+
+/* ---------- Feature grid ---------- */
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.feature { padding: 26px; transition: transform .2s, border-color .2s; }
+.feature:hover { transform: translateY(-3px); border-color: color-mix(in oklch, var(--primary) 45%, var(--border)); }
+.feature h3 { font-size: 18.5px; margin: 18px 0 8px; letter-spacing: -0.01em; }
+.feature p { color: var(--muted-foreground); font-size: 15px; }
+.feature ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.feature li { font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+.feature li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex: none; transform: translateY(-2px); }
+.feature.wide { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; }
+
+/* ---------- Learning loop ---------- */
+.loop { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: step; }
+.step { padding: 22px 20px; position: relative; }
+.step::before {
+  counter-increment: step; content: counter(step, decimal-leading-zero); font-family: var(--font-mono);
+  font-size: 13px; font-weight: 500; color: var(--muted-foreground);
+}
+.step h3 { font-size: 17px; margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+.step p { font-size: 14px; color: var(--muted-foreground); }
+.step:not(:last-child)::after {
+  content: ''; position: absolute; right: -11px; top: 50%; width: 8px; height: 8px; z-index: 2;
+  border-top: 2px solid var(--primary); border-right: 2px solid var(--primary); transform: translateY(-50%) rotate(45deg);
+}
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+.panel { padding: 28px; }
+.panel h3 { font-size: 20px; margin-bottom: 6px; }
+.panel > p { color: var(--muted-foreground); font-size: 15px; }
+
+/* SR simulator */
+.ladder { display: flex; align-items: flex-end; gap: 6px; margin: 26px 0 18px; height: 120px; }
+.rung { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rung .bar {
+  width: 100%; border-radius: 8px 8px 4px 4px; background: var(--muted); transition: background-color .3s, box-shadow .3s;
+}
+.rung.reached .bar { background: color-mix(in oklch, var(--primary) 40%, var(--muted)); }
+.rung.current .bar { background: var(--primary); box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 22%, transparent); }
+.rung span { font-size: 12px; font-weight: 700; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.rung.current span { color: var(--foreground); }
+.sim-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sim-controls .btn { height: 38px; padding: 0 14px; font-size: 13.5px; }
+.btn-fail { background: color-mix(in oklch, var(--destructive) 12%, transparent); color: var(--destructive); border-color: transparent; }
+.sim-log { margin-top: 14px; font-size: 14px; color: var(--muted-foreground); min-height: 24px; }
+.sim-log b { color: var(--foreground); }
+
+/* Reorder table */
+.rtable { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+.rtable th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-foreground); font-weight: 700; padding: 0 8px 10px; }
+.rtable td { padding: 10px 8px; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.rtable td:first-child { font-weight: 700; }
+.meter { height: 6px; width: 80px; border-radius: 6px; background: var(--muted); overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+.meter i { display: block; height: 100%; background: var(--primary); border-radius: inherit; }
+.move { font-weight: 800; font-size: 13px; }
+.move.up { color: var(--primary); } .move.down { color: var(--muted-foreground); }
+.note { margin-top: 14px; font-size: 13px; color: var(--muted-foreground); display: flex; gap: 8px; align-items: flex-start; }
+.note .icon { color: var(--primary); margin-top: 2px; }
+
+/* ---------- AI ---------- */
+.ai-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; align-items: start; }
+.question { padding: 26px; }
+.q-head { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.question h4 { font-size: 16px; font-weight: 700; letter-spacing: 0; line-height: 1.5; }
+.question .ar { margin: 10px 0 16px; display: grid; gap: 8px; font-size: 15px; }
+.question .ar div { padding: 10px 12px; border-radius: 10px; background: var(--muted); }
+.opts { display: grid; gap: 8px; }
+.opt {
+  display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+  font-size: 14.5px; cursor: pointer; background: var(--card); text-align: left; font-family: inherit; color: inherit; width: 100%;
+  transition: border-color .15s, background-color .15s;
+}
+.opt:hover { border-color: var(--primary); }
+.opt b { font-family: var(--font-mono); font-weight: 500; color: var(--muted-foreground); }
+.opt.correct { border-color: var(--primary); background: var(--accent); }
+.opt.wrong { border-color: var(--destructive); background: color-mix(in oklch, var(--destructive) 8%, transparent); }
+.opt.unknown { border-style: dashed; }
+.explain { margin-top: 14px; font-size: 14px; color: var(--muted-foreground); display: none; padding: 12px 14px; border-left: 3px solid var(--primary); background: var(--muted); border-radius: 0 10px 10px 0; }
+.explain.show { display: block; }
+.formats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 4px; }
+.pipeline { display: grid; gap: 10px; }
+.pipe { display: flex; gap: 14px; padding: 16px 18px; align-items: flex-start; }
+.pipe b { font-size: 15px; display: block; }
+.pipe span { font-size: 14px; color: var(--muted-foreground); }
+.mix { display: flex; height: 34px; border-radius: 10px; overflow: hidden; margin-top: 12px; font-size: 12.5px; font-weight: 800; }
+.mix div { display: grid; place-items: center; color: white; }
+.ai-tasks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+.ai-task { padding: 18px; }
+.ai-task code { color: var(--accent-foreground); font-weight: 500; }
+.ai-task p { font-size: 13.5px; color: var(--muted-foreground); margin-top: 6px; }
+
+/* ---------- Get started ---------- */
+.starts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.start { padding: 28px; }
+.start .num { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); font-weight: 800; font-size: 18px; }
+.start h3 { font-size: 19px; margin: 18px 0 8px; }
+.start p { color: var(--muted-foreground); font-size: 15px; }
+
+/* ---------- Exams ---------- */
+.exams-wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.exams-title { font-size: clamp(30px, 4vw, 44px); margin: 14px 0; }
+.exams-lead { color: var(--muted-foreground); font-size: 18px; }
+.exam-card { padding: 28px; }
+.exam-card h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-foreground); margin-bottom: 12px; }
+.exam-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.exam-chips .chip { font-size: 14px; padding: 7px 14px; }
+
+/* ---------- FAQ ---------- */
+.faq-wrap { max-width: 860px; }
+.faq { display: grid; gap: 10px; }
+.faq details { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 0 22px; transition: border-color .2s; }
+.faq details[open] { border-color: color-mix(in oklch, var(--primary) 45%, var(--border)); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 700; font-size: 16.5px; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; font-size: 22px; font-weight: 600; color: var(--primary); transition: transform .2s; line-height: 1; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 0 18px; color: var(--muted-foreground); font-size: 15.5px; }
+.ai-task b { font-size: 15px; }
+
+/* ---------- CTA & footer ---------- */
+.cta { padding: 0 0 104px; }
+.cta-box {
+  border-radius: 28px; padding: 64px; background: var(--primary); color: var(--primary-foreground); position: relative; overflow: hidden;
+  display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center;
+}
+.cta-box::before, .cta-box::after { content: ''; position: absolute; border-radius: 50%; background: color-mix(in oklch, var(--primary-foreground) 10%, transparent); }
+.cta-box::before { width: 360px; height: 360px; right: -120px; top: -140px; }
+.cta-box::after { width: 420px; height: 420px; left: -160px; bottom: -260px; background: color-mix(in oklch, var(--primary-foreground) 6%, transparent); }
+.cta-box h2 { font-size: clamp(30px, 4vw, 44px); position: relative; }
+.cta-box p { margin-top: 14px; font-size: 18px; opacity: .88; position: relative; }
+.cta-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; position: relative; }
+.btn-light { background: var(--primary-foreground); color: var(--primary); }
+.btn-outline-light { border-color: color-mix(in oklch, var(--primary-foreground) 45%, transparent); color: var(--primary-foreground); background: transparent; }
+footer { border-top: 1px solid var(--border); padding: 40px 0; }
+footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+footer p { color: var(--muted-foreground); font-size: 14px; }
+footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+footer nav a { color: var(--muted-foreground); font-size: 14px; font-weight: 600; }
+footer nav a:hover { color: var(--foreground); }
+
+/* ---------- Reveal ---------- */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .float { animation: none; }
+  * { transition-duration: 0s !important; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .nav-links { display: none; }
+  .menu-btn { display: grid; }
+  .mobile-menu.open { display: grid; position: fixed; top: 64px; left: 0; right: 0; background: var(--background); border-bottom: 1px solid var(--border); padding: 12px 20px 20px; gap: 4px; z-index: 49; }
+  .mobile-menu a { padding: 12px; border-radius: 10px; font-weight: 700; }
+  .mobile-menu a:hover { background: var(--muted); }
+  .hero .wrap { grid-template-columns: 1fr; }
+  .preview { max-width: 560px; margin: 0 auto; width: 100%; }
+  .features { grid-template-columns: repeat(2, 1fr); }
+  .feature.wide { grid-column: span 2; }
+  .loop { grid-template-columns: repeat(2, 1fr); }
+  .step::after { display: none; }
+  .split, .ai-grid, .exams-wrap { grid-template-columns: 1fr; }
+  .starts { grid-template-columns: 1fr; }
+  .ai-tasks { grid-template-columns: repeat(2, 1fr); }
+  .band .wrap { grid-template-columns: repeat(3, 1fr); }
+  .stat:nth-child(3) { border-right: 0; }
+  .stat:nth-child(n+4) { border-top: 1px solid var(--border); }
+  .cta-box { grid-template-columns: 1fr; padding: 44px; }
+  .cta-actions { justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  section { padding: 76px 0; }
+  .nav .btn-ghost { display: none; }
+  .nav .btn { padding: 0 12px; font-size: 13.5px; }
+  .brand { font-size: 17px; }
+  .features, .ai-tasks, .loop { grid-template-columns: 1fr; }
+  .feature.wide { grid-column: auto; grid-template-columns: 1fr; }
+  .band .wrap { grid-template-columns: repeat(2, 1fr); }
+  .stat { border-right: 0 !important; border-top: 1px solid var(--border); }
+  .stat:nth-child(-n+2) { border-top: 0; }
+  .stat:nth-child(odd) { border-right: 1px solid var(--border) !important; }
+  .stat:last-child { grid-column: span 2; border-right: 0 !important; }
+  .float.f1 { left: -6px; } .float.f2 { right: -6px; }
+  .cta-box { padding: 32px 26px; border-radius: 22px; }
+  .rtable th:nth-child(3), .rtable td:nth-child(3) { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Icon sprite: paths from @lucide/vue, the app's icon set -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-notebook-text" viewBox="0 0 24 24"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/></symbol>
+<symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/></symbol>
+<symbol id="i-brain-circuit" viewBox="0 0 24 24"><path d="M12 13h4"/><path d="M12 18h6a2 2 0 012 2v1"/><path d="M12 8h8"/><path d="M12 9a4.17 4.17 0 01-3 4"/><path d="M16 8V5a2 2 0 012-2"/><path d="M6 18a4 4 0 01-2-7.465"/><path d="M6.004 5.125a4 4 0 00-2.526 5.77"/><path d="M6.294 6.294A3 3 0 1112 5v13a4 4 0 11-7.967-.518"/><circle cx="16" cy="13" r="0.5" fill="currentColor"/><circle cx="18" cy="3" r="0.5" fill="currentColor"/><circle cx="20" cy="21" r="0.5" fill="currentColor"/><circle cx="20" cy="8" r="0.5" fill="currentColor"/></symbol>
+<symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.080a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></symbol>
+<symbol id="i-scan-text" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8h8"/><path d="M7 12h10"/><path d="M7 16h6"/></symbol>
+<symbol id="i-pen-line" viewBox="0 0 24 24"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.240-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+<symbol id="i-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+<symbol id="i-workflow" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.410 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-git-branch" viewBox="0 0 24 24"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+<symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+</svg>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#top" class="brand" aria-label="RuledNote home">
+      <span class="logo-mark"><svg class="icon"><use href="#i-notebook-text"/></svg></span>
+      RuledNote
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#product">Features</a>
+      <a href="#method">How it works</a>
+      <a href="#ai">Practice</a>
+      <a href="#exams">Exams</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">
+        <span class="i-moon-wrap"><svg class="icon sm"><use href="#i-moon"/></svg></span>
+        <span class="i-sun-wrap"><svg class="icon sm"><use href="#i-sun"/></svg></span>
+      </button>
+      <a class="btn btn-ghost" href="/login">Sign in</a>
+      <a class="btn btn-primary" href="/signup">Get started</a>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <svg class="icon sm"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Sections">
+  <a href="#product">Features</a><a href="#method">How it works</a><a href="#ai">Practice</a>
+  <a href="#exams">Exams</a><a href="#faq">FAQ</a>
+  <a href="/login">Sign in</a>
+</nav>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section class="hero ruled" id="top">
+  <div class="wrap">
+    <div>
+      <span class="chip"><svg class="icon sm"><use href="#i-sparkles"/></svg> Built for TNPSC first, ready for every exam</span>
+      <h1>Prepare smarter.<br>Revise <span class="hl">on time.</span><br>Crack your exam.</h1>
+      <p class="lead">RuledNote turns the official syllabus into a plan for every day: study the right topic, recall it before you forget, practise questions in your exam's own pattern, and take a weekly mock that re-orders what comes next.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/signup">Start preparing <svg class="icon sm"><use href="#i-arrow-right"/></svg></a>
+        <a class="btn btn-ghost" href="#method">See how it works</a>
+      </div>
+      <div class="hero-proof">
+        <span><svg class="icon sm"><use href="#i-check"/></svg> English, Tamil &amp; bilingual</span>
+        <span><svg class="icon sm"><use href="#i-check"/></svg> Official syllabus, line by line</span>
+        <span><svg class="icon sm"><use href="#i-check"/></svg> Questions reviewed twice</span>
+      </div>
+    </div>
+
+    <div class="preview" aria-label="Preview of the RuledNote daily plan">
+      <div class="card window">
+        <div class="win-bar"><i></i><i></i><i></i><span class="url">rulednote · Home</span></div>
+        <div class="win-body">
+          <div class="today-head">
+            <div><small>Today's plan</small><h3>Good morning, Priya</h3></div>
+            <div class="streak"><svg class="icon sm"><use href="#i-flag"/></svg> 12-day streak</div>
+          </div>
+          <div class="task done" data-task>
+            <button class="box" aria-label="Toggle task"><svg class="icon"><use href="#i-check"/></svg></button>
+            <div class="t-main"><div class="t-title">Read · Fundamental Rights (Part III)</div><div class="t-meta">Indian Polity · 25 min · English / தமிழ்</div></div>
+            <span class="chip">Study</span>
+          </div>
+          <div class="task" data-task>
+            <button class="box" aria-label="Toggle task"><svg class="icon"><use href="#i-check"/></svg></button>
+            <div class="t-main"><div class="t-title">Recall · Non-Cooperation Movement</div><div class="t-meta">Day-7 review · 10 questions</div></div>
+            <span class="chip info">Recall</span>
+          </div>
+          <div class="task" data-task>
+            <button class="box" aria-label="Toggle task"><svg class="icon"><use href="#i-check"/></svg></button>
+            <div class="t-main"><div class="t-title">Practice · Geography of Tamil Nadu</div><div class="t-meta">TNPSC pattern · 15 questions</div></div>
+            <span class="chip violet">Practice</span>
+          </div>
+          <div class="task" data-task>
+            <button class="box" aria-label="Toggle task"><svg class="icon"><use href="#i-check"/></svg></button>
+            <div class="t-main"><div class="t-title">Weekly mock · Sunday</div><div class="t-meta">Re-orders your next 4 weeks</div></div>
+            <span class="chip warn">Mock</span>
+          </div>
+          <div class="mini-stats">
+            <div class="mini"><b>68%</b><span>Syllabus coverage</span></div>
+            <div class="mini"><b>74%</b><span>Accuracy</span></div>
+            <div class="mini"><b>21.5h</b><span>Study, 7 days</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card float f1">
+        <span class="icon-chip"><svg class="icon"><use href="#i-trending-up"/></svg></span>
+        <div>Polity mastery 58 → 76<small>Moved to "strong"</small></div>
+      </div>
+      <div class="card float f2">
+        <span class="icon-chip info"><svg class="icon"><use href="#i-repeat"/></svg></span>
+        <div>3 recalls due<small>before you forget them</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="band" aria-label="RuledNote in numbers">
+  <div class="wrap reveal">
+    <div class="stat"><b data-count="10">10</b><span>competitive exams</span></div>
+    <div class="stat"><b>45</b><span>day recall ladder</span></div>
+    <div class="stat"><b data-count="401">401</b><span>official syllabi read for you</span></div>
+    <div class="stat"><b data-count="34467">34,467</b><span>syllabus lines mapped to lessons</span></div>
+    <div class="stat"><b>6</b><span>TNPSC question formats</span></div>
+  </div>
+</section>
+
+<!-- ============ PRODUCT ============ -->
+<section id="product">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">The product</span>
+      <h2>Everything an aspirant needs, in the order they need it</h2>
+      <p>One place to read, take notes, revise, practise and measure, with a plan that ties them together each morning.</p>
+    </div>
+    <div class="features">
+      <article class="card feature reveal">
+        <span class="icon-chip"><svg class="icon"><use href="#i-calendar-check"/></svg></span>
+        <h3>A plan for every day</h3>
+        <p>Your day is built from your path: new topics to study, recalls that are due, a practice block and the weekly mock, fitted to your daily minutes.</p>
+        <ul><li>Today plan on Home</li><li>Two-step study → test flow</li><li>Reminders in your time zone</li></ul>
+      </article>
+      <article class="card feature reveal">
+        <span class="icon-chip info"><svg class="icon"><use href="#i-book-open"/></svg></span>
+        <h3>Study pages per micro-topic</h3>
+        <p>Short, focused pages in English and Tamil, each 15–30 minutes, with sources, reading progress and a 15-question evaluation to complete it.</p>
+        <ul><li>80% on the evaluation completes a page</li><li>Study Room timer &amp; focus sessions</li></ul>
+      </article>
+      <article class="card feature reveal">
+        <span class="icon-chip violet"><svg class="icon"><use href="#i-scan-text"/></svg></span>
+        <h3>Notes that read your handwriting</h3>
+        <p>Photograph a page and OCR turns it into searchable text, Tamil included. Export to Markdown or PDF, or share a link for seven days.</p>
+        <ul><li>AI flashcards from a note</li><li>Gap check against the syllabus</li></ul>
+      </article>
+      <article class="card feature reveal">
+        <span class="icon-chip warn"><svg class="icon"><use href="#i-repeat"/></svg></span>
+        <h3>Revision Room</h3>
+        <p>Today's revisions, your weak topics, flashcards that reschedule themselves, a question bank and AI revision sheets made from your own notes.</p>
+        <ul><li>Again / Hard / Good / Easy scheduling</li><li>Weak topics: under 60% after 5 answers</li></ul>
+      </article>
+      <article class="card feature reveal">
+        <span class="icon-chip"><svg class="icon"><use href="#i-timer"/></svg></span>
+        <h3>Mock tests that count</h3>
+        <p>Full mocks assembled from your exam's syllabus weights with a 30 / 50 / 20 difficulty mix, a server-side timer and a scored review with keys and explanations.</p>
+        <ul><li>No negative marking in scores</li><li>Results re-order your path</li></ul>
+      </article>
+      <article class="card feature reveal">
+        <span class="icon-chip info"><svg class="icon"><use href="#i-pen-line"/></svg></span>
+        <h3>Mains answer writing</h3>
+        <p>Pick a topic, get a Mains-style question, write your answer with a live word count, and receive a score, what works, what to improve and a model outline.</p>
+        <ul><li>Past answers kept for review</li></ul>
+      </article>
+      <article class="card feature wide reveal">
+        <div>
+          <span class="icon-chip"><svg class="icon"><use href="#i-trending-up"/></svg></span>
+          <h3>Progress you can see</h3>
+          <p>Coverage, accuracy, mastery by subject and topic, a trend line, weak areas, pace towards your exam date and a 12-week activity heatmap. Every number has a written definition, so a learner never sees a made-up figure.</p>
+        </div>
+        <div>
+          <ul>
+            <li>Syllabus coverage &amp; pace to exam date</li>
+            <li>Mastery split: strong, good, needs focus, weak</li>
+            <li>Accuracy trend: overall + top 3 subjects</li>
+            <li>Weekly report email every Sunday evening</li>
+          </ul>
+        </div>
+      </article>
+      <article class="card feature reveal">
+        <span class="icon-chip warn"><svg class="icon"><use href="#i-trophy"/></svg></span>
+        <h3>A fair leaderboard</h3>
+        <p>A 0–100 score that rewards mock and practice accuracy, consistency and streaks, not just hours. Exam-wide or per subject, by week or month.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section id="method" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">The method</span>
+      <h2>A learning loop that adapts every week</h2>
+      <p>RuledNote doesn't only schedule. It measures what you remember and moves your plan to match.</p>
+    </div>
+    <div class="loop">
+      <div class="card step reveal"><h3><svg class="icon sm"><use href="#i-route"/></svg>Path</h3><p>A path made from your exam's official syllabus. Reorder, pin, skip or add your own topics.</p></div>
+      <div class="card step reveal"><h3><svg class="icon sm"><use href="#i-book-open"/></svg>Study</h3><p>Read the topic's micro-topic pages, then take a short test on them the same day.</p></div>
+      <div class="card step reveal"><h3><svg class="icon sm"><use href="#i-repeat"/></svg>Recall</h3><p>Spaced-repetition reviews at 1, 3, 7, 15, 30 and 45 days. Pass at 60%.</p></div>
+      <div class="card step reveal"><h3><svg class="icon sm"><use href="#i-timer"/></svg>Mock</h3><p>A full mock every week on the day you choose, Sunday by default.</p></div>
+      <div class="card step reveal"><h3><svg class="icon sm"><use href="#i-workflow"/></svg>Re-order</h3><p>Weak topics that carry more marks move up, with the reason shown. One tap undoes it.</p></div>
+    </div>
+
+    <div class="split">
+      <div class="card panel reveal">
+        <span class="chip info">Try it</span>
+        <h3 style="margin-top:14px">The recall ladder</h3>
+        <p>Pass a recall (≥ 60%) and the next one is further away. Fail and the topic starts again tomorrow.</p>
+        <div class="ladder" id="ladder" role="img" aria-label="Spaced repetition intervals"></div>
+        <div class="sim-controls">
+          <button class="btn btn-primary" id="srPass">Pass recall</button>
+          <button class="btn btn-fail" id="srFail">Fail recall</button>
+          <button class="btn btn-ghost" id="srReset">Reset</button>
+        </div>
+        <p class="sim-log" id="srLog" aria-live="polite">Studied today. <b>First recall in 1 day.</b></p>
+      </div>
+      <div class="card panel reveal">
+        <span class="chip warn">After the weekly mock</span>
+        <h3 style="margin-top:14px">How the path re-orders itself</h3>
+        <p>Topics you scored low on, and that carry more marks in the exam, move up. Subjects take turns, and nothing jumps ahead of what it builds on.</p>
+        <table class="rtable">
+          <thead><tr><th>Topic</th><th>Mastery</th><th>Marks</th><th>Move</th></tr></thead>
+          <tbody>
+            <tr><td>Indian Economy · Planning</td><td><span class="meter"><i style="width:32%"></i></span>32%</td><td>High</td><td><span class="move up">↑ 6</span></td></tr>
+            <tr><td>Tamil Nadu · Administration</td><td><span class="meter"><i style="width:45%"></i></span>45%</td><td>High</td><td><span class="move up">↑ 4</span></td></tr>
+            <tr><td>Indian Polity · Judiciary</td><td><span class="meter"><i style="width:81%"></i></span>81%</td><td>Medium</td><td><span class="move down">↓ 3</span></td></tr>
+            <tr><td>Geography · Monsoon</td><td><span class="meter"><i style="width:64%"></i></span>64%</td><td>Low</td><td><span class="move down">—</span></td></tr>
+          </tbody>
+        </table>
+        <p class="note"><svg class="icon sm"><use href="#i-shield-check"/></svg>At most 5 moves a week, each at most 10 places, only to-do topics in the next 4 weeks. Pinned and finished topics never move.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI ============ -->
+<section id="ai" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Exam-pattern practice</span>
+      <h2>Questions that look like the real paper, checked twice</h2>
+      <p>Every practice set is written in your exam's own formats and standard. A second, independent review removes any question whose answer could be argued before it reaches you. Try one below.</p>
+    </div>
+    <div class="ai-grid">
+      <div class="card question reveal">
+        <div class="q-head"><span class="chip violet">Assertion–Reason</span><span class="chip muted">Indian Polity</span><span class="chip muted">Moderate</span></div>
+        <h4>Consider the following statements and choose the correct answer:</h4>
+        <div class="ar">
+          <div><b>Assertion (A):</b> Fundamental Rights are justiciable.</div>
+          <div><b>Reason (R):</b> A citizen can move the Supreme Court directly for their enforcement under Article 32.</div>
+        </div>
+        <div class="opts" id="opts">
+          <button class="opt" data-k="a"><b>(A)</b> Both A and R are true, and R is the correct explanation of A</button>
+          <button class="opt" data-k="b"><b>(B)</b> Both A and R are true, but R is not the correct explanation of A</button>
+          <button class="opt" data-k="c"><b>(C)</b> A is true, but R is false</button>
+          <button class="opt" data-k="d"><b>(D)</b> A is false, but R is true</button>
+          <button class="opt unknown" data-k="e"><b>(E)</b> Answer not known</button>
+        </div>
+        <p class="explain" id="explain">Rights are justiciable precisely because Article 32 lets a citizen approach the Supreme Court for them, so R explains A. Option (E) mirrors the TNPSC paper: it counts as answered-incorrect for accuracy, with no negative marking.</p>
+        <div class="formats" aria-label="Supported formats">
+          <span class="chip muted">Statement</span><span class="chip muted">Match the following</span><span class="chip muted">Assertion–Reason</span>
+          <span class="chip muted">Chronology</span><span class="chip muted">Odd pair</span><span class="chip muted">Direct</span>
+        </div>
+      </div>
+      <div class="pipeline">
+        <div class="card pipe reveal"><span class="icon-chip violet"><svg class="icon"><use href="#i-sparkles"/></svg></span><div><b>Written for your exam</b><span>Statement, match, assertion–reason, chronology, odd pair and direct questions, at your paper's standard.</span></div></div>
+        <div class="card pipe reveal"><span class="icon-chip info"><svg class="icon"><use href="#i-shield-check"/></svg></span><div><b>Checked by a second reviewer</b><span>Questions with a doubtful answer key are dropped, so you learn the right thing.</span></div></div>
+        <div class="card pipe reveal"><span class="icon-chip"><svg class="icon"><use href="#i-languages"/></svg></span><div><b>English, Tamil or both</b><span>Practise in the language you will write the exam in, or side by side.</span></div></div>
+        <div class="card pipe reveal"><span class="icon-chip warn"><svg class="icon"><use href="#i-gauge"/></svg></span><div><b>The right mix of difficulty</b><span>Like the real paper: mostly moderate, with easy questions to warm up and tough ones to stretch you.</span>
+          <div class="mix" aria-label="Difficulty mix: 30% easy, 50% moderate, 20% tough"><div style="flex:30;background:var(--chart-3)">Easy 30%</div><div style="flex:50;background:var(--chart-1)">Moderate 50%</div><div style="flex:20;background:var(--chart-2)">Tough 20%</div></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="ai-tasks">
+      <div class="card ai-task reveal"><b>Revision sheets</b><p>A one-page summary of your weak topics, made from your own notes.</p></div>
+      <div class="card ai-task reveal"><b>Flashcards from a note</b><p>Turn any note into cards that join your revision deck.</p></div>
+      <div class="card ai-task reveal"><b>Gap check</b><p>See what a note leaves out compared with the syllabus.</p></div>
+      <div class="card ai-task reveal"><b>Mains feedback</b><p>A score, what works, what to improve and a model outline.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GET STARTED ============ -->
+<section id="start">
+  <div class="wrap">
+    <div class="section-head reveal center">
+      <span class="eyebrow">Get started</span>
+      <h2>Ready in three minutes</h2>
+      <p>Tell RuledNote what you are preparing for. It does the planning from then on.</p>
+    </div>
+    <div class="starts">
+      <div class="card start reveal"><span class="num">1</span><h3>Choose your exam</h3><p>Pick the exam and edition you are writing. Your path follows its official syllabus.</p></div>
+      <div class="card start reveal"><span class="num">2</span><h3>Set your date and hours</h3><p>Your exam date, hours a day, Prelims only or Prelims + Mains, and your language.</p></div>
+      <div class="card start reveal"><span class="num">3</span><h3>Follow today's plan</h3><p>Open RuledNote each morning: study, recall, practise. Your streak and progress take care of themselves.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXAMS ============ -->
+<section id="exams" class="alt">
+  <div class="wrap exams-wrap">
+    <div class="reveal">
+      <span class="eyebrow">Exams</span>
+      <h2 class="exams-title">Made in Tamil Nadu, for TNPSC first</h2>
+      <p class="exams-lead">TNPSC aspirants get the full experience: the official syllabus line by line, an adaptive path, Tamil study pages, exam-pattern practice and weekly mocks. Plans, notes, revision and progress work for the other exams too.</p>
+      <a class="btn btn-primary" href="/signup" style="margin-top:26px">Choose your exam <svg class="icon sm"><use href="#i-arrow-right"/></svg></a>
+    </div>
+    <div class="card exam-card reveal">
+      <h3>TNPSC</h3>
+      <div class="exam-chips">
+        <span class="chip">Group I</span><span class="chip">Group I-A</span><span class="chip">Group I-B</span><span class="chip">Group I-C</span>
+        <span class="chip">Group II / IIA</span><span class="chip">Group IV</span><span class="chip">Group V-A</span><span class="chip">Group VI</span>
+      </div>
+      <h3 style="margin-top:22px">Also preparing for</h3>
+      <div class="exam-chips">
+        <span class="chip muted">UPSC Civil Services</span><span class="chip muted">SSC CGL</span><span class="chip muted">Banking (IBPS/SBI)</span>
+        <span class="chip muted">RRB NTPC</span><span class="chip muted">TN TET</span><span class="chip muted">NDA &amp; NA</span><span class="chip muted">NEET UG</span><span class="chip muted">JEE Main</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="wrap faq-wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions aspirants ask</h2>
+    </div>
+    <div class="faq reveal">
+      <details open><summary>Can I study in Tamil?</summary><p>Yes. Study pages come in English and Tamil, and practice questions can be in English, Tamil or both side by side.</p></details>
+      <details><summary>How is my daily plan decided?</summary><p>From your path, your exam date and the hours you set: the next topics to study, the recalls that are due, a practice block, and the weekly mock on the day you choose.</p></details>
+      <details><summary>Does the plan change if I do badly in a mock?</summary><p>Yes. After each weekly mock, topics you scored low on that carry more marks move up, a few at a time, with the reason shown. You can undo any change or pin a topic where it is.</p></details>
+      <details><summary>Is there negative marking in the mocks?</summary><p>No. Like the TNPSC paper, every question has an "Answer not known" option. It counts against your accuracy but is never subtracted from your score.</p></details>
+      <details><summary>Can I use my handwritten notes?</summary><p>Yes. Photograph a page and RuledNote turns it into searchable text. You can then make flashcards from it, check it against the syllabus, export it as PDF or share it.</p></details>
+      <details><summary>How do I sign in?</summary><p>With email and password, your Google account, or your mobile number and a one-time code.</p></details>
+      <details><summary>What happens to my data?</summary><p>It is yours. Download all of it from Settings at any time, reset your progress, or delete your account, which removes your data immediately.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-box reveal">
+      <div>
+        <h2>Your syllabus, turned into a plan for tomorrow morning.</h2>
+        <p>Choose your exam, set your exam date and daily hours. RuledNote does the ordering.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-light" href="/signup">Create your account <svg class="icon sm"><use href="#i-arrow-right"/></svg></a>
+        <a class="btn btn-outline-light" href="/login">Sign in</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="#top" class="brand"><span class="logo-mark"><svg class="icon"><use href="#i-notebook-text"/></svg></span>RuledNote</a>
+    <nav aria-label="Footer">
+      <a href="#product">Features</a><a href="#method">How it works</a><a href="#ai">Practice</a><a href="#exams">Exams</a><a href="#faq">FAQ</a>
+    </nav>
+    <p>© 2026 RuledNote. Prepare smarter. Revise on time.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // Theme toggle
+  $('#themeBtn').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('rulednote.site.theme', dark ? 'dark' : 'light');
+  });
+
+  // Mobile menu
+  var menuBtn = $('#menuBtn'), menu = $('#mobileMenu');
+  menuBtn.addEventListener('click', function () {
+    var open = menu.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open);
+  });
+  $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { menu.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }); });
+
+  // Nav border + active section
+  var nav = $('#nav');
+  addEventListener('scroll', function () { nav.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
+  var links = $$('.nav-links a');
+  var spy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id); });
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ['product', 'method', 'ai', 'start', 'exams', 'faq'].forEach(function (id) { var el = document.getElementById(id); if (el) spy.observe(el); });
+
+  // Reveal on scroll
+  var rv = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  $$('.reveal').forEach(function (el, i) { el.style.transitionDelay = (i % 3) * 70 + 'ms'; rv.observe(el); });
+
+  // Count-up stats
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cu = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      cu.unobserve(e.target);
+      var el = e.target, end = +el.dataset.count;
+      if (reduce) return;
+      var t0 = performance.now();
+      (function tick(t) {
+        var p = Math.min(1, (t - t0) / 1400), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+        el.textContent = v.toLocaleString('en-IN');
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  });
+  $$('[data-count]').forEach(function (el) { cu.observe(el); });
+
+  // Hero tasks are tickable
+  $$('[data-task] .box').forEach(function (b) { b.addEventListener('click', function () { b.parentElement.classList.toggle('done'); }); });
+
+  // Spaced repetition ladder (intervals from domain/spacedRepetition)
+  var steps = [1, 3, 7, 15, 30, 45], stage = 0, day = 0;
+  var ladder = $('#ladder'), log = $('#srLog');
+  steps.forEach(function (d, i) {
+    var r = document.createElement('div'); r.className = 'rung';
+    r.innerHTML = '<div class="bar" style="height:' + (18 + i * 17) + 'px"></div><span>' + d + 'd</span>';
+    ladder.appendChild(r);
+  });
+  function paint() {
+    $$('.rung', ladder).forEach(function (r, i) { r.classList.toggle('reached', i < stage); r.classList.toggle('current', i === stage); });
+  }
+  paint();
+  $('#srPass').addEventListener('click', function () {
+    day += steps[stage];
+    if (stage < steps.length - 1) { stage++; log.innerHTML = 'Day ' + day + ': passed. <b>Next recall in ' + steps[stage] + ' days.</b>'; }
+    else { log.innerHTML = 'Day ' + day + ': passed the 45-day recall. <b>Topic is long-term — it stays at 45 days.</b>'; }
+    paint();
+  });
+  $('#srFail').addEventListener('click', function () {
+    day += steps[stage]; stage = 0;
+    log.innerHTML = 'Day ' + day + ': scored under 60%. <b>Back to stage 1 — recall again tomorrow.</b>'; paint();
+  });
+  $('#srReset').addEventListener('click', function () { stage = 0; day = 0; log.innerHTML = 'Studied today. <b>First recall in 1 day.</b>'; paint(); });
+
+  // Sample question
+  var answered = false;
+  $$('#opts .opt').forEach(function (o) {
+    o.addEventListener('click', function () {
+      if (answered) return; answered = true;
+      $$('#opts .opt').forEach(function (x) { if (x.dataset.k === 'a') x.classList.add('correct'); });
+      if (o.dataset.k !== 'a') o.classList.add('wrong');
+      $('#explain').classList.add('show');
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
